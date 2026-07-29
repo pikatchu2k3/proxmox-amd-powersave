@@ -8,7 +8,7 @@
 
 | Thema | Details |
 |-------|---------|
-| **Plattform** | Proxmox VE 7/8 mit AMD Ryzen |
+| **Plattform** | Proxmox VE 7/8 mit AMD Ryzen (Intel mit `intel_pstate` analog) |
 | **Einsparung** | ca. 2–7 Watt im Leerlauf (typisch 30–53%) |
 | **Risiko** | Kein — jederzeit reversibel |
 | **Dauer** | ca. 10 Minuten |
@@ -119,10 +119,14 @@ Advanced → AMD CBS → CPU Common Options → Global C-state Control
 
 ```bash
 cat > /usr/local/bin/pve-powersave.sh << 'EOF'
-#!/bin/bash
-echo "powersave" | tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
-for p in /sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference; do
-  echo "balance_power" > "$p"
+#!/usr/bin/env bash
+
+for i in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+  printf '%s' powersave > "$i" >/dev/null 2>&1
+done
+
+for i in /sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference; do
+  printf '%s' balance_power > "$i" >/dev/null 2>&1
 done
 EOF
 chmod +x /usr/local/bin/pve-powersave.sh
